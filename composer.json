@@ -23,7 +23,7 @@
     "lint-fix": [
       "phpcbf ."
     ],
-    "phpcs:compat": "vendor/bin/phpcs safe-redirect-manager.php inc/ -p --standard=PHPCompatibilityWP --extensions=php --runtime-set testVersion 7.4-"
+    "phpcs:compat": "vendor/bin/phpcs safe-redirect-manager.php inc/ -p --standard=PHPCompatibilityWP --extensions=php --runtime-set testVersion 8.2-"
   },
   "minimum-stability": "dev",
   "config": {
