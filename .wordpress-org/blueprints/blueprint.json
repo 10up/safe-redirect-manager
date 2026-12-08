@@ -2,7 +2,7 @@
 	"$schema": "https://playground.wordpress.net/blueprint-schema.json",
 	"landingPage": "\/wp-admin\/edit.php?post_type=redirect_rule",
 	"preferredVersions": {
-		"php": "7.4",
+		"php": "8.2",
 		"wp": "latest"
 	},
 	"phpExtensionBundles": ["kitchen-sink"],
