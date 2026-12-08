@@ -2,6 +2,7 @@
 Contributors:      10up, tlovett1, tollmanz, taylorde, jakemgold, danielbachhuber, jeffpaul
 Tags:              http redirects, redirect manager, url redirection, safe http redirection, multisite redirects
 Requires at least: 6.9
+Requires PHP:      8.2
 Tested up to:      7.1
 Stable tag:        2.3.0
 License:           GPLv2 or later

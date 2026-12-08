@@ -5,7 +5,7 @@
  * Description:       Easily and safely manage HTTP redirects.
  * Version:           2.3.0
  * Requires at least: 6.9
- * Requires PHP:      7.4
+ * Requires PHP:      8.2
  * Author:            10up
  * Author URI:        https://10up.com
  * License:           GPLv2 or later
@@ -29,7 +29,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @return string Minimum version required.
  */
 function minimum_php_requirement(): string {
-	return '7.4';
+	return '8.2';
 }
 
 /**
