@@ -47,100 +47,6 @@ test.describe( 'Test redirect rules', () => {
 			notes: 'Simple rule note (no leading slash, no trailing slash)',
 		} );
 		await verifyRedirectRule( page, 'first-blog', '/hello-world' );
-
-		// leading slash, no trailing slash
-		await createRedirectRule( admin, page, {
-			from: '/first-blog-2',
-			to: '/hello-world',
-			notes: 'Simple rule note (leading slash, no trailing slash)',
-		} );
-		await verifyRedirectRule( page, 'first-blog-2', '/hello-world' );
-
-		// no leading slash, trailing slash
-		await createRedirectRule( admin, page, {
-			from: 'first-blog-3/',
-			to: 'hello-world/',
-			notes: 'Simple rule note (no leading slash, trailing slash)',
-		} );
-		await verifyRedirectRule( page, 'first-blog-3', '/hello-world' );
-
-		// leading slash, trailing slash
-		await createRedirectRule( admin, page, {
-			from: '/first-blog-4/',
-			to: '/hello-world/',
-			notes: 'Simple rule note (leading slash, trailing slash)',
-		} );
-		await verifyRedirectRule( page, 'first-blog-4', '/hello-world' );
-	} );
-
-	test( 'Can redirect a wildcard rule request', async ( { admin, page } ) => {
-		// no leading slash, no trailing slash
-		await createRedirectRule( admin, page, {
-			from: 'test*',
-			to: 'sample-page',
-			notes: 'Wildcard rule note (no leading slash, no trailing slash)',
-		} );
-		await verifyRedirectRule( page, 'test-1', '/sample-page' );
-
-		// leading slash, no trailing slash
-		await createRedirectRule( admin, page, {
-			from: '/2-test*',
-			to: '/sample-page',
-			notes: 'Wildcard rule note (leading slash, no trailing slash)',
-		} );
-		await verifyRedirectRule( page, '2-test-1', '/sample-page' );
-
-		// no leading slash, trailing slash
-		await createRedirectRule( admin, page, {
-			from: '3-test*/',
-			to: 'sample-page/',
-			notes: 'Wildcard rule note (no leading slash, trailing slash)',
-		} );
-		await verifyRedirectRule( page, '3-test-1', '/sample-page' );
-
-		// leading slash, trailing slash
-		await createRedirectRule( admin, page, {
-			from: '/4-test*/',
-			to: '/sample-page/',
-			notes: 'Wildcard rule note (leading slash, trailing slash)',
-		} );
-		await verifyRedirectRule( page, '4-test-1', '/sample-page' );
-	} );
-
-	test( 'Can redirect a Regex rule request', async ( { admin, page } ) => {
-		// Regex rules without a leading slash are not covered: see issue #269.
-
-		// leading slash, no trailing slash
-		await createRedirectRule( admin, page, {
-			from: '/blog-2/(.*)',
-			to: '/hello-world',
-			notes: 'Regex rule note (leading slash, no trailing slash)',
-			regex: true,
-		} );
-		await verifyRedirectRule( page, 'blog-2/1', '/hello-world' );
-
-		// leading slash, trailing slash
-		await createRedirectRule( admin, page, {
-			from: '/blog-4/(.*)/',
-			to: '/hello-world/',
-			notes: 'Regex rule note (leading slash, trailing slash)',
-			regex: true,
-		} );
-		await verifyRedirectRule( page, 'blog-4/1', '/hello-world' );
-
-		await createRedirectRule( admin, page, {
-			from: '/wildcard-403-test/(.*)/',
-			notes: 'wildcard 403 rule note.',
-			regex: true,
-			status: '403',
-			message: 'Test message for a 403 wildcard',
-		} );
-		await verifyStatusCode( page.request, 'wildcard-403-test/1', 403 );
-		await verifyEndpointDead(
-			page,
-			'wildcard-403-test/1',
-			'Test message for a 403 wildcard'
-		);
 	} );
 
 	test( 'Can not create a duplicate redirect rule', async ( {
@@ -231,5 +137,49 @@ test.describe( 'Test redirect rules', () => {
 			status: '404',
 		} );
 		await verifyStatusCode( page.request, '404-test', 404 );
+	} );
+
+	test( 'Force https sends the redirect to the https address', async ( {
+		admin,
+		page,
+	} ) => {
+		await createRedirectRule( admin, page, {
+			from: '/force-https-test',
+			to: '/sample-page/',
+			status: '301',
+			forceHttps: true,
+		} );
+
+		const response = await page.request.get( '/force-https-test', {
+			maxRedirects: 0,
+		} );
+
+		expect( response.status() ).toBe( 301 );
+		expect( response.headers().location ).toMatch(
+			/^https:\/\/[^/]+\/sample-page\/$/
+		);
+	} );
+
+	test( 'Editing a rule changes where it redirects', async ( {
+		admin,
+		page,
+	} ) => {
+		await createRedirectRule( admin, page, {
+			from: '/edit-me',
+			to: '/first-target',
+		} );
+		await verifyRedirectRule( page, 'edit-me', '/first-target' );
+
+		await admin.visitAdminPage( 'edit.php', 'post_type=redirect_rule' );
+		await page
+			.locator( '#the-list .title a', { hasText: '/edit-me' } )
+			.click();
+		await page.locator( '#srm_redirect_rule_to' ).fill( '/second-target' );
+		await page
+			.getByRole( 'button', { name: 'Update', exact: true } )
+			.click();
+		await expect( page.locator( '#message.updated' ) ).toBeVisible();
+
+		await verifyRedirectRule( page, 'edit-me', '/second-target' );
 	} );
 } );

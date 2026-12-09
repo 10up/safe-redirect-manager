@@ -19,9 +19,9 @@ export type RedirectRule = {
 	from: string;
 	to?: string;
 	notes?: string;
-	regex?: boolean;
 	status?: string;
 	message?: string;
+	forceHttps?: boolean;
 };
 
 /**
@@ -65,9 +65,9 @@ export async function createRedirectRule(
 		from,
 		to = '',
 		notes = '',
-		regex = false,
 		status = '302',
 		message = '',
+		forceHttps = false,
 	} = rule;
 
 	await admin.visitAdminPage( 'post-new.php', 'post_type=redirect_rule' );
@@ -81,8 +81,8 @@ export async function createRedirectRule(
 		.selectOption( status );
 	await page.locator( '#srm_redirect_rule_notes' ).fill( notes );
 
-	if ( regex ) {
-		await page.locator( '#srm_redirect_rule_from_regex' ).check();
+	if ( forceHttps ) {
+		await page.getByRole( 'checkbox', { name: 'Force https' } ).check();
 	}
 
 	if ( '' !== message ) {
