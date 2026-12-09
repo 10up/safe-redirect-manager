@@ -4,9 +4,6 @@ All notable changes to this project will be documented in this file, per [the Ke
 
 ## [Unreleased] - TBD
 
-### Changed
-- Bump WordPress tested-up-to version 7.2.
-
 ## [2.3.0] - 2026-09-21
 **Note that this version bumps the WordPress minimum from 6.5 to 6.9.**
 
