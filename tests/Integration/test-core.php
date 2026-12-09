@@ -636,8 +636,11 @@ class SRMTestCore extends WP_UnitTestCase {
 			array( 'http code', 'legacy url', 'new url', 'is_regex', 'order', 'notes' ),
 			// redirects
 			array( 302, '/some-url', '/new-url', 0, 0, 'Note about new URL' ),
-			array( 301, '/broken-url', '/fixed-url', 0, 0, 'Note about fixed url' ),
+			array( 301, '/broken-url', '/fixed-url', 0, 4, 'Note about fixed url' ),
 			array( 301, '/reg?ex/\d+/path', '/go/here', 1, 0, 'Note about regex url' ),
+			// rows that can't be imported
+			array( 302, '', '/nowhere', 0, 0, 'Row without a source' ),
+			array( 302, '/short-row' ),
 		);
 
 		foreach ( $redirects as $row ) {
@@ -659,8 +662,34 @@ class SRMTestCore extends WP_UnitTestCase {
 		);
 
 		// assert results
-		$this->assertTrue( is_array( $processed ) && ! empty( $processed['created'] ) );
-		$this->assertEquals( count( $redirects ) - 1, $processed['created'] );
+		$this->assertSame(
+			array(
+				'created' => 3,
+				'skipped' => 2,
+			),
+			$processed
+		);
+
+		$stored = array();
+		foreach ( srm_get_redirects( array(), true ) as $redirect ) {
+			$stored[ $redirect['redirect_from'] ] = array(
+				$redirect['redirect_to'],
+				$redirect['status_code'],
+				$redirect['enable_regex'],
+				(int) get_post_field( 'menu_order', $redirect['ID'] ),
+				get_post_meta( $redirect['ID'], '_redirect_rule_notes', true ),
+			);
+		}
+		ksort( $stored );
+
+		$this->assertSame(
+			array(
+				'/broken-url'       => array( '/fixed-url', 301, false, 4, 'Note about fixed url' ),
+				'/reg?ex/\d+/path' => array( '/go/here', 301, true, 0, 'Note about regex url' ),
+				'/some-url'         => array( '/new-url', 302, false, 0, 'Note about new URL' ),
+			),
+			$stored
+		);
 
 		// close temp file
 		fclose( $tmp_file );
