@@ -1,13 +1,13 @@
-( function ($) {
+( function ( $ ) {
 	var BATCH_SIZE = 100;
-	var settings   = window.srmImport;
+	var settings = window.srmImport;
 
-	var $wrap   = $( '#srm-import' );
+	var $wrap = $( '#srm-import' );
 	var $button = $( '#srm-import-btn' );
-	var $file   = $( '#srm-import-file' );
+	var $file = $( '#srm-import-file' );
 	var $status = $wrap.find( '.srm-import__status' );
-	var $text   = $status.find( '.srm-import__status-text' );
-	var $bar    = $status.find( '.srm-import__progress div' );
+	var $text = $status.find( '.srm-import__status-text' );
+	var $bar = $status.find( '.srm-import__progress div' );
 
 	function toggle( show ) {
 		$wrap.prop( 'hidden', ! show );
@@ -25,7 +25,7 @@
 				.replace( '%1$s', done.toLocaleString() )
 				.replace( '%2$s', total.toLocaleString() )
 		);
-		$bar.css( 'width', Math.round( done / total * 100 ) + '%' );
+		$bar.css( 'width', Math.round( ( done / total ) * 100 ) + '%' );
 	}
 
 	/**
@@ -35,8 +35,8 @@
 	 * lines are dropped.
 	 */
 	function splitRecords( text ) {
-		var records  = [];
-		var start    = 0;
+		var records = [];
+		var start = 0;
 		var inQuotes = false;
 		var i;
 
@@ -44,12 +44,18 @@
 
 		for ( i = 0; i < text.length; i++ ) {
 			if ( inQuotes ) {
-				if ( '\\' === text[ i ] || ( '"' === text[ i ] && '"' === text[ i + 1 ] ) ) {
+				if (
+					'\\' === text[ i ] ||
+					( '"' === text[ i ] && '"' === text[ i + 1 ] )
+				) {
 					i++;
 				} else if ( '"' === text[ i ] ) {
 					inQuotes = false;
 				}
-			} else if ( '"' === text[ i ] && ( i === start || ',' === text[ i - 1 ] ) ) {
+			} else if (
+				'"' === text[ i ] &&
+				( i === start || ',' === text[ i - 1 ] )
+			) {
 				inQuotes = true;
 			} else if ( '\n' === text[ i ] ) {
 				records.push( text.slice( start, i ) );
@@ -58,24 +64,31 @@
 		}
 		records.push( text.slice( start ) );
 
-		return records.map( function ( record ) {
-			return record.replace( /\r$/, '' );
-		} ).filter( function ( record ) {
-			return '' !== record.trim();
-		} );
+		return records
+			.map( function ( record ) {
+				return record.replace( /\r$/, '' );
+			} )
+			.filter( function ( record ) {
+				return '' !== record.trim();
+			} );
 	}
 
 	// Sends the rows in batches so no request runs into a server timeout.
 	function importRows( header, rows ) {
 		var created = 0;
 		var skipped = 0;
-		var done    = 0;
+		var done = 0;
 
 		function next() {
 			var batch = rows.slice( done, done + BATCH_SIZE );
 
 			if ( ! batch.length ) {
-				window.location.href = settings.doneUrl + '&srm_imported=' + created + '&srm_skipped=' + skipped;
+				window.location.href =
+					settings.doneUrl +
+					'&srm_imported=' +
+					created +
+					'&srm_skipped=' +
+					skipped;
 				return;
 			}
 
@@ -83,21 +96,23 @@
 				action: 'srm_import',
 				_ajax_nonce: settings.nonce,
 				header: header,
-				rows: batch
-			} ).done( function ( response ) {
-				if ( ! response || ! response.success ) {
-					showError( settings.failed );
-					return;
-				}
+				rows: batch,
+			} )
+				.done( function ( response ) {
+					if ( ! response || ! response.success ) {
+						showError( settings.failed );
+						return;
+					}
 
-				created += response.data.created;
-				skipped += response.data.skipped;
-				done    += batch.length;
-				showProgress( done, rows.length );
-				next();
-			} ).fail( function () {
-				showError( settings.failed );
-			} );
+					created += response.data.created;
+					skipped += response.data.skipped;
+					done += batch.length;
+					showProgress( done, rows.length );
+					next();
+				} )
+				.fail( function () {
+					showError( settings.failed );
+				} );
 		}
 
 		showProgress( 0, rows.length );
@@ -105,7 +120,7 @@
 	}
 
 	function upload( files ) {
-		var file   = files && files[0];
+		var file = files && files[ 0 ];
 		var reader = new FileReader();
 
 		if ( ! file || $wrap.hasClass( 'is-uploading' ) ) {
@@ -122,11 +137,17 @@
 
 		reader.onload = function () {
 			var records = splitRecords( String( reader.result ) );
-			var columns = ( records.shift() || '' ).split( ',' ).map( function ( column ) {
-				return column.trim().replace( /^"|"$/g, '' );
-			} );
+			var columns = ( records.shift() || '' )
+				.split( ',' )
+				.map( function ( column ) {
+					return column.trim().replace( /^"|"$/g, '' );
+				} );
 
-			if ( -1 === columns.indexOf( 'redirect_from' ) || -1 === columns.indexOf( 'redirect_to' ) || ! records.length ) {
+			if (
+				-1 === columns.indexOf( 'redirect_from' ) ||
+				-1 === columns.indexOf( 'redirect_to' ) ||
+				! records.length
+			) {
 				showError( settings.invalid );
 				return;
 			}
@@ -168,13 +189,16 @@
 		}
 	} );
 
-	$wrap.on( 'dragover', function ( event ) {
-		event.preventDefault();
-		$wrap.addClass( 'drag-over' );
-	} ).on( 'dragleave drop', function () {
-		$wrap.removeClass( 'drag-over' );
-	} ).on( 'drop', function ( event ) {
-		event.preventDefault();
-		upload( event.originalEvent.dataTransfer.files );
-	} );
-}(jQuery) );
+	$wrap
+		.on( 'dragover', function ( event ) {
+			event.preventDefault();
+			$wrap.addClass( 'drag-over' );
+		} )
+		.on( 'dragleave drop', function () {
+			$wrap.removeClass( 'drag-over' );
+		} )
+		.on( 'drop', function ( event ) {
+			event.preventDefault();
+			upload( event.originalEvent.dataTransfer.files );
+		} );
+} )( jQuery );
