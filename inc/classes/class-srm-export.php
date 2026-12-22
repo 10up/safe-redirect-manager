@@ -38,6 +38,7 @@ class SRM_Export {
 	 * Passes the signed export URLs to the export script, keyed by format.
 	 *
 	 * @since 2.3.0
+	 * @return void
 	 */
 	public function localize_export_urls() {
 		if ( ! wp_script_is( 'srm-export', 'enqueued' ) ) {

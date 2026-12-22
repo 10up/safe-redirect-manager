@@ -13,9 +13,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Get redirects from the database
  *
  * @since 1.8
- * @param array $args Any arguments to filter by.
- * @param bool  $hard Force cache refresh.
- * @return array $redirects An array of redirects
+ * @param array<string, mixed> $args Any arguments to filter by.
+ * @param bool                 $hard Force cache refresh.
+ * @return array<int, array<string, mixed>> An array of redirects
  */
 function srm_get_redirects( $args = array(), $hard = false ) {
 	$default_max_redirects = srm_get_max_redirects();
@@ -80,10 +80,10 @@ function srm_get_redirects( $args = array(), $hard = false ) {
  * Builds the normalized data array for a single redirect post.
  *
  * @since 2.3.0
- * @param int   $redirect_id     Redirect post ID.
- * @param array $optional_fields Extra field keys to include beyond the front-end
- *                               defaults, e.g. array( 'post_status', 'notes' ).
- * @return array
+ * @param int      $redirect_id     Redirect post ID.
+ * @param string[] $optional_fields Extra field keys to include beyond the front-end
+ *                                  defaults, e.g. array( 'post_status', 'notes' ).
+ * @return array<string, mixed>
  */
 function srm_get_redirect_data( $redirect_id, $optional_fields = array() ) {
 	$redirect_data = array(
@@ -224,7 +224,7 @@ function srm_max_redirects_reached() {
  * Get valid HTTP status codes
  *
  * @since  1.8
- * @return array
+ * @return int[]
  */
 function srm_get_valid_status_codes() {
 	/**
@@ -241,7 +241,7 @@ function srm_get_valid_status_codes() {
  * Get valid HTTP status codes and their labels.
  *
  * @since  2.0.0
- * @return array
+ * @return array<int, string>
  */
 function srm_get_valid_status_codes_data() {
 	$status_codes = array(
@@ -281,6 +281,7 @@ function srm_get_valid_status_codes_data() {
  * Flush redirect cache
  *
  * @since 1.8
+ * @return void
  */
 function srm_flush_cache() {
 	delete_transient( '_srm_redirects_' . srm_get_max_redirects() );
@@ -501,9 +502,9 @@ function srm_sanitize_redirect_from( $path, $allow_regex = false ) {
  * @since 1.8
  *
  * @access public
- * @param string|resource $file File path, file pointer or stream to read redirects from.
- * @param array           $args The array of arguments. Includes column mapping and CSV settings.
- * @return array Returns importing statistic on success, otherwise FALSE.
+ * @param string|resource       $file File path, file pointer or stream to read redirects from.
+ * @param array<string, string> $args The array of arguments. Includes column mapping and CSV settings.
+ * @return array<string, int>|false Returns importing statistic on success, otherwise FALSE.
  */
 function srm_import_file( $file, $args ) {
 	$handle       = $file;
@@ -539,7 +540,7 @@ function srm_import_file( $file, $args ) {
 	// phpcs:ignore Generic.CodeAnalysis.AssignmentInCondition.FoundInWhileCondition -- Intended.
 	while ( ( $row = fgetcsv( $handle, null, ',', '"', '\\' ) ) ) {
 		// validate.
-		$rule = is_array( $row ) && count( $row ) === count( $headers ) ? array_combine( $headers, $row ) : array();
+		$rule = count( $row ) === count( $headers ) ? array_combine( $headers, $row ) : array();
 		if ( empty( $rule ) || empty( $rule[ $args['source'] ] ) || empty( $rule[ $args['target'] ] ) ) {
 			$doing_wp_cli && WP_CLI::warning( 'Skipping - redirection rule is formatted improperly.' );
 			++$skipped;
@@ -584,7 +585,7 @@ function srm_import_file( $file, $args ) {
  *
  * @param string $path The path to check redirects for.
  *
- * @return array|bool {
+ * @return array<string, mixed>|false {
  *  Redirect array config.
  *
  *  @type string    $redirect_to    The redirect to url.

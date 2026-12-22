@@ -33,8 +33,9 @@ class SRM_WP_CLI extends WP_CLI_Command {
 	 *
 	 * @subcommand list
 	 *
-	 * @param array $args       Array of arguments.
-	 * @param array $assoc_args Array of options.
+	 * @param string[]             $args       Array of arguments.
+	 * @param array<string, mixed> $assoc_args Array of options.
+	 * @return void
 	 */
 	public function cli_list( $args, $assoc_args ) {
 		$assoc_args = wp_parse_args(
@@ -82,9 +83,10 @@ class SRM_WP_CLI extends WP_CLI_Command {
 	/**
 	 * Create a redirect
 	 *
-	 * @param array $args Array of arguments.
+	 * @param string[] $args Array of arguments.
 	 * @subcommand create
 	 * @synopsis <from> <to> [<status-code>] [<enable-regex>] [<post-status>]
+	 * @return void
 	 */
 	public function create( $args ) {
 		$defaults = array(
@@ -123,9 +125,10 @@ class SRM_WP_CLI extends WP_CLI_Command {
 	/**
 	 * Delete a redirect
 	 *
-	 * @param array $args Array of arguments.
+	 * @param string[] $args Array of arguments.
 	 * @subcommand delete
 	 * @synopsis <id>
+	 * @return void
 	 */
 	public function delete( $args ) {
 		$id = ( ! empty( $args[0] ) ) ? (int) $args[0] : 0;
@@ -146,6 +149,7 @@ class SRM_WP_CLI extends WP_CLI_Command {
 	 * Update the redirect cache
 	 *
 	 * @subcommand update-cache
+	 * @return void
 	 */
 	public function update_cache() {
 		srm_flush_cache();
@@ -156,9 +160,10 @@ class SRM_WP_CLI extends WP_CLI_Command {
 	/**
 	 * Import .htaccess file redirects
 	 *
-	 * @param array $args Array of arguments.
+	 * @param string[] $args Array of arguments.
 	 * @subcommand import-htaccess
 	 * @synopsis <file>
+	 * @return void
 	 */
 	public function import_htaccess( $args ) {
 		list( $file ) = $args;
@@ -265,8 +270,9 @@ class SRM_WP_CLI extends WP_CLI_Command {
 	 * @since 1.7.6
 	 *
 	 * @access public
-	 * @param array $args The array of input files.
-	 * @param array $assoc_args The array of column mappings.
+	 * @param string[]              $args The array of input files.
+	 * @param array<string, string> $assoc_args The array of column mappings.
+	 * @return void
 	 */
 	public function import( $args, $assoc_args ) {
 		$mapping = wp_parse_args(
@@ -308,8 +314,9 @@ class SRM_WP_CLI extends WP_CLI_Command {
 	 * @since 1.11.2
 	 *
 	 * @access public
-	 * @param array $args       Arguments.
-	 * @param array $assoc_args Associated aeguments.
+	 * @param string[]              $args       Arguments.
+	 * @param array<string, string> $assoc_args Associated aeguments.
+	 * @return void
 	 */
 	public function export_csv( $args, $assoc_args ) {
 

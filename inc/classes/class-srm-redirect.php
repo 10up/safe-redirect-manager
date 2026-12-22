@@ -16,14 +16,14 @@ class SRM_Redirect {
 	/**
 	 * Store whitelisted host
 	 *
-	 * @var array
+	 * @var string
 	 */
 	private $whitelist_host;
 
 	/**
 	 * Matched redirect
 	 *
-	 * @var array
+	 * @var array<string, mixed>
 	 */
 	private $matched_redirect;
 
@@ -31,6 +31,7 @@ class SRM_Redirect {
 	 * Setup hook.
 	 *
 	 * @since 1.8
+	 * @return void
 	 */
 	public function setup() {
 		add_action( 'init', array( $this, 'setup_redirect' ), 0 );
@@ -40,6 +41,7 @@ class SRM_Redirect {
 	 * Initialize redirect listening
 	 *
 	 * @since 1.9.4
+	 * @return void
 	 */
 	public function setup_redirect() {
 
@@ -53,7 +55,7 @@ class SRM_Redirect {
 		 *
 		 * @hook srm_redirect_only_on_404
 		 * @param {bool} $404_redirects_only Whether to redirect file not found requests only. Default `false`.
-		 * @param {bool} Bool to redirect file not found requests.
+		 * @returns {bool} Bool to redirect file not found requests.
 		 */
 		if ( apply_filters( 'srm_redirect_only_on_404', false ) ) {
 			add_action( 'template_redirect', array( $this, 'maybe_redirect' ), 0 );
@@ -66,8 +68,8 @@ class SRM_Redirect {
 	 * Apply whitelisted host to allowed_redirect_hosts filter
 	 *
 	 * @since 1.8
-	 * @param array $hosts Array of hosts.
-	 * @return array
+	 * @param string[] $hosts Array of hosts.
+	 * @return string[]
 	 */
 	public function filter_allowed_redirect_hosts( $hosts ) {
 		$without_www = preg_replace( '/^www\./i', '', $this->whitelist_host );
@@ -84,7 +86,7 @@ class SRM_Redirect {
 	 *
 	 * @param string $requested_path The path to check redirects for.
 	 *
-	 * @return array|bool The redirect url. False if no redirect is found.
+	 * @return array<string, mixed>|false The matched redirect. False if no redirect is found.
 	 */
 	public function match_redirect( $requested_path ) {
 		$redirects = srm_get_redirects();
@@ -276,6 +278,7 @@ class SRM_Redirect {
 	 * Check current url against redirects
 	 *
 	 * @since 1.8
+	 * @return void
 	 */
 	public function maybe_redirect() {
 
@@ -346,10 +349,7 @@ class SRM_Redirect {
 				'',
 				(int) $matched_redirect['status_code']
 			);
-			return;
-		}
-
-		if ( 404 === $matched_redirect['status_code'] ) {
+		} elseif ( 404 === $matched_redirect['status_code'] ) {
 			/**
 			 * We must do this manually and not rely on $wp_query->handle_404()
 			 * to prevent default "Plain" permalinks from "soft 404"-ing
@@ -359,11 +359,10 @@ class SRM_Redirect {
 			status_header( 404 );
 			nocache_headers();
 			include_once get_query_template( '404' );
-			return;
+		} else {
+			wp_safe_redirect( $matched_redirect['redirect_to'], $matched_redirect['status_code'], 'Safe Redirect Manager' );
+			exit;
 		}
-
-		wp_safe_redirect( $matched_redirect['redirect_to'], $matched_redirect['status_code'], 'Safe Redirect Manager' );
-		exit;
 	}
 
 	/**

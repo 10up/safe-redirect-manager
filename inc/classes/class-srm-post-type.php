@@ -17,14 +17,14 @@ class SRM_Post_Type {
 	/**
 	 * Status code labels for reuse
 	 *
-	 * @var array
+	 * @var array<int, string>
 	 */
 	public $status_code_labels = array(); // Defined later to allow i18n.
 
 	/**
 	 * We have to store the redirect search so we can grab it later
 	 *
-	 * @var string
+	 * @var string|false
 	 */
 	private $redirect_search_term = false;
 
@@ -32,6 +32,7 @@ class SRM_Post_Type {
 	 * Sets up redirect manager
 	 *
 	 * @since 1.8
+	 * @return void
 	 */
 	public function setup() {
 		add_action( 'init', array( $this, 'init_properties' ) );
@@ -61,6 +62,7 @@ class SRM_Post_Type {
 	 * Initialises class properties.
 	 *
 	 * @since 2.0.0
+	 * @return void
 	 */
 	public function init_properties() {
 		$this->status_code_labels = srm_get_valid_status_codes_data();
@@ -68,6 +70,8 @@ class SRM_Post_Type {
 
 	/**
 	 * Setup search filters
+	 *
+	 * @return void
 	 */
 	public function init_search_filters() {
 		$redirect_capability = $this->get_redirect_capability();
@@ -89,9 +93,9 @@ class SRM_Post_Type {
 	/**
 	 * Hide order column by default
 	 *
-	 * @param  array $hidden Array of hidden post types.
+	 * @param  string[] $hidden Array of hidden post types.
 	 * @since  1.9
-	 * @return array
+	 * @return string[]
 	 */
 	public function filter_hidden_columns( $hidden ) {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Post List Table.
@@ -107,10 +111,10 @@ class SRM_Post_Type {
 	/**
 	 * Remove quick edit
 	 *
-	 * @param  array            $actions Array of actions.
-	 * @param  int|WP_Post|null $post Post object.
+	 * @param  array<string, string> $actions Array of actions.
+	 * @param  int|WP_Post|null      $post Post object.
 	 * @since  1.8
-	 * @return array
+	 * @return array<string, string>
 	 */
 	public function filter_disable_quick_edit( $actions, $post ) {
 		if ( 'redirect_rule' === get_post_type( $post ) && isset( $actions['inline hide-if-no-js'] ) ) {
@@ -124,6 +128,7 @@ class SRM_Post_Type {
 	 * We don't need core's fancy search functionality since we provide our own.
 	 *
 	 * @param  \WP_Query $query WP Query object.
+	 * @return void
 	 */
 	public function disable_core_search( $query ) {
 		if ( $query->is_search() && 'redirect_rule' === $query->get( 'post_type' ) ) {
@@ -142,9 +147,9 @@ class SRM_Post_Type {
 	/**
 	 * Build custom JOIN + WHERE clauses to do a more direct search through meta.
 	 *
-	 * @param  array    $clauses Array of SQL clauses.
-	 * @param  WP_Query $query WP_Query object.
-	 * @return array
+	 * @param  array<string, string> $clauses Array of SQL clauses.
+	 * @param  WP_Query              $query WP_Query object.
+	 * @return array<string, string>
 	 */
 	public function filter_search_clauses( $clauses, $query ) {
 		global $wpdb;
@@ -265,7 +270,7 @@ class SRM_Post_Type {
 								<?php
 									printf(
 										'<a href="%s">%s</a>',
-										esc_url( get_edit_post_link( esc_html( $path['id'] ) ) ),
+										esc_url( get_edit_post_link( $path['id'] ) ),
 										esc_html( $path['path'] )
 									);
 								?>
@@ -327,9 +332,9 @@ class SRM_Post_Type {
 	 * Customizes updated messages for redirects
 	 *
 	 * @since 1.0
-	 * @param array $messages Array of messages.
+	 * @param array<string, array<int, string|false>> $messages Array of messages.
 	 * @uses esc_url, get_permalink, add_query_var, wp_post_revision_title
-	 * @return array
+	 * @return array<string, array<int, string|false>>
 	 */
 	public function filter_redirect_updated_messages( $messages ) {
 		global $post;
@@ -460,8 +465,8 @@ class SRM_Post_Type {
 	 * Add new columns to manage redirect screen
 	 *
 	 * @since 1.0
-	 * @param array $columns Array columns.
-	 * @return array
+	 * @param array<string, string> $columns Array columns.
+	 * @return array<string, string>
 	 */
 	public function filter_redirect_columns( $columns ) {
 		$columns['srm_redirect_rule_to']          = esc_html__( 'Redirect To', 'safe-redirect-manager' );
@@ -482,9 +487,9 @@ class SRM_Post_Type {
 	/**
 	 * Allow menu_order column to be sortable.
 	 *
-	 * @param array $columns Array of columns.
+	 * @param array<string, mixed> $columns Array of columns.
 	 * @since 1.9
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	public function filter_redirect_sortable_columns( $columns ) {
 		$columns['menu_order'] = 'menu_order';

@@ -167,7 +167,7 @@ class SRM_Import {
 	 * @since x.x.x
 	 * @param string[] $header Column names.
 	 * @param string[] $rows   CSV rows.
-	 * @return array Counts of 'created' (created or updated) and 'skipped' rows.
+	 * @return array<string, int> Counts of 'created' (created or updated) and 'skipped' rows.
 	 */
 	public function import_rows( $header, $rows ) {
 		$created = 0;
