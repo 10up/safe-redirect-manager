@@ -1,10 +1,23 @@
-vendor
-node_modules
-/artifacts
-/release
-.wp-env.test.override.json
-tests/_output/*
+# Dependencies
+/node_modules/
+/vendor/
+
+# Built hook docs
+/docs-built/
+
+# Release packages
+/release/
+/safe-redirect-manager.zip
+
+# Test output
+/artifacts/
+/tests/_output/*
 !/tests/_output/.gitkeep
+.phpunit.result.cache
+
+# Local overrides
 .wp-env.override.json
-tests/.phpunit.result.cache
-docs-built
+.wp-env.test.override.json
+
+# OS files
+.DS_Store
