@@ -10,7 +10,7 @@
 				postId = parseInt( this.getId( id ) );
 			}
 
-			if ( postId != 0 ) {
+			if ( postId !== 0 ) {
 				const editRow = $( '#edit-' + postId );
 				const postRow = $( '#post-' + postId );
 

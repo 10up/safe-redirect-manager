@@ -6,7 +6,7 @@
 		let timer = 0;
 		let currentRequest = null;
 
-		fromRule.on( 'input', function ( el ) {
+		fromRule.on( 'input', function () {
 			publishBtn.prop( 'disabled', true ); // Disable submit button.
 			fromRule.addClass( 'ui-autocomplete-loading' ); // Add loader.
 			if ( timer ) {

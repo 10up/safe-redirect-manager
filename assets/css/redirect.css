@@ -56,7 +56,10 @@
 	margin-top: 0 !important;
 }
 
-/* CSV import drop zone, matching the Media Library uploader (wp-admin/css/media.css, wp-includes/css/media-views.css). */
+/*
+ * CSV import drop zone, matching the Media Library uploader
+ * (wp-admin/css/media.css, wp-includes/css/media-views.css).
+ */
 .srm-import {
 	border: 4px dashed #c3c4c7;
 	margin: 20px 0;

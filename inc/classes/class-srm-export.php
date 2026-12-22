@@ -86,7 +86,7 @@ class SRM_Export {
 			return;
 		}
 
-		if ( ! current_user_can( apply_filters( 'srm_restrict_to_capability', 'srm_manage_redirects' ) ) ) {
+		if ( ! current_user_can( apply_filters( 'srm_restrict_to_capability', 'srm_manage_redirects' ) ) ) { // phpcs:ignore WordPress.WP.Capabilities.Undetermined -- srm_manage_redirects, filtered by srm_restrict_to_capability.
 			return;
 		}
 
@@ -143,7 +143,7 @@ class SRM_Export {
 			wp_die( esc_html__( 'Security check failed.', 'safe-redirect-manager' ) );
 		}
 
-		if ( ! current_user_can( apply_filters( 'srm_restrict_to_capability', 'srm_manage_redirects' ) ) ) {
+		if ( ! current_user_can( apply_filters( 'srm_restrict_to_capability', 'srm_manage_redirects' ) ) ) { // phpcs:ignore WordPress.WP.Capabilities.Undetermined -- srm_manage_redirects, filtered by srm_restrict_to_capability.
 			wp_die( esc_html__( 'You do not have permission to export redirects.', 'safe-redirect-manager' ) );
 		}
 

@@ -76,7 +76,7 @@ class SRM_Post_Type {
 			return;
 		}
 
-		if ( ! current_user_can( $redirect_capability ) ) {
+		if ( ! current_user_can( $redirect_capability ) ) { // phpcs:ignore WordPress.WP.Capabilities.Undetermined -- srm_manage_redirects, filtered by srm_restrict_to_capability.
 			return;
 		}
 
@@ -895,7 +895,7 @@ class SRM_Post_Type {
 	public function srm_autocomplete() {
 		check_ajax_referer( 'srm_autocomplete_nonce', 'security' );
 
-		if ( ! current_user_can( $this->get_redirect_capability() ) ) {
+		if ( ! current_user_can( $this->get_redirect_capability() ) ) { // phpcs:ignore WordPress.WP.Capabilities.Undetermined -- srm_manage_redirects, filtered by srm_restrict_to_capability.
 			echo wp_json_encode( array() );
 			wp_die();
 		}
@@ -909,6 +909,7 @@ class SRM_Post_Type {
 		// Remove the beginning / to prevent 0 results.
 		$search_term = ltrim( $search_term, '/' );
 
+		// phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.get_posts_get_posts -- VIP caching rule; core caches these queries.
 		$query = get_posts(
 			array(
 				// Get publicly viewable post types, except for redirect_rule.
@@ -966,7 +967,7 @@ class SRM_Post_Type {
 		}
 
 		// Ensure the caller is allowed to make this request.
-		if ( ! current_user_can( $this->get_redirect_capability() ) ) {
+		if ( ! current_user_can( $this->get_redirect_capability() ) ) { // phpcs:ignore WordPress.WP.Capabilities.Undetermined -- srm_manage_redirects, filtered by srm_restrict_to_capability.
 			echo 0;
 			die();
 		}

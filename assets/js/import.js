@@ -33,7 +33,9 @@
 	 * opens a quoted field at the start of a field, "" and \" inside quotes
 	 * are literal, and line breaks inside quotes stay in the record. Blank
 	 * lines are dropped.
-	 * @param text
+	 *
+	 * @param {string} text CSV text.
+	 * @return {string[]} One string per record.
 	 */
 	function splitRecords( text ) {
 		const records = [];
