@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "c3bbccb0b6a737cbb9a7868563930571",
+    "content-hash": "8130b02ef194ef9acd000ae16f59e008",
     "packages": [],
     "packages-dev": [
         {
@@ -2924,16 +2924,16 @@
         },
         {
             "name": "wp-phpunit/wp-phpunit",
-            "version": "6.9.1",
+            "version": "7.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/wp-phpunit/wp-phpunit.git",
-                "reference": "15fd216bf6516670d8d07b938675925bfa5c15b0"
+                "reference": "391d67af3d37b20a9682636f6f7ac598a0b43a7f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/wp-phpunit/wp-phpunit/zipball/15fd216bf6516670d8d07b938675925bfa5c15b0",
-                "reference": "15fd216bf6516670d8d07b938675925bfa5c15b0",
+                "url": "https://api.github.com/repos/wp-phpunit/wp-phpunit/zipball/391d67af3d37b20a9682636f6f7ac598a0b43a7f",
+                "reference": "391d67af3d37b20a9682636f6f7ac598a0b43a7f",
                 "shasum": ""
             },
             "type": "library",
@@ -2968,7 +2968,7 @@
                 "issues": "https://github.com/wp-phpunit/issues",
                 "source": "https://github.com/wp-phpunit/wp-phpunit"
             },
-            "time": "2026-02-04T01:48:23+00:00"
+            "time": "2026-12-08T23:01:31+00:00"
         },
         {
             "name": "yoast/phpunit-polyfills",

@@ -18,10 +18,10 @@
     "phpstan/phpstan": "^2.3.5",
     "phpstan/phpstan-deprecation-rules": "^2.0.7",
     "phpstan/phpstan-phpunit": "^2.1.7",
-    "phpunit/phpunit": "^8.5|^9.6",
+    "phpunit/phpunit": "^9.6",
     "szepeviktor/phpstan-wordpress": "^2.0.5",
     "wp-coding-standards/wpcs": "^3.4",
-    "wp-phpunit/wp-phpunit": "^6.9",
+    "wp-phpunit/wp-phpunit": "^7.2",
     "yoast/phpunit-polyfills": "^4.0"
   },
   "minimum-stability": "dev",
