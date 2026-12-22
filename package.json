@@ -35,12 +35,12 @@
     "build:docs": "rm -rf docs-built && jsdoc -c hookdoc-conf.json safe-redirect-manager.php inc"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.1",
-    "@wordpress/e2e-test-utils-playwright": "3.3.0",
-    "@wordpress/env": "12.2.0",
-    "@wordpress/scripts": "37.3.0",
-    "jsdoc": "^4.0.3",
+    "@playwright/test": "1.66.1",
+    "@wordpress/e2e-test-utils-playwright": "3.5.1",
+    "@wordpress/env": "12.4.1",
+    "@wordpress/scripts": "38.0.1",
+    "jsdoc": "4.0.5",
     "taffydb": "2.7.3",
-    "wp-hookdoc": "^0.2.0"
+    "wp-hookdoc": "0.2.0"
   }
 }
