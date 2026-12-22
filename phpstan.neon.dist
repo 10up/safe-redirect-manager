@@ -1,0 +1,44 @@
+parameters:
+		# Rules
+		treatPhpDocTypesAsCertain: false
+		inferPrivatePropertyTypeFromConstructor: true
+		checkExplicitMixedMissingReturn: true
+		checkFunctionNameCase: true
+		checkInternalClassCaseSensitivity: true
+		checkTooWideReturnTypesInProtectedAndPublicMethods: true
+		polluteScopeWithAlwaysIterableForeach: false
+		polluteScopeWithLoopInitialAssignments: false
+		reportAlwaysTrueInLastCondition: true
+		reportStaticMethodSignatures: true
+		reportWrongPhpDocTypeInVarTag: true
+
+		# Configuration
+		level: 6
+		phpVersion:
+			min: 80200
+			max: 80500
+		tmpDir: tests/_output/phpstan
+		bootstrapFiles:
+				- safe-redirect-manager.php
+		# The bootstrap runs the main file against the WordPress stubs, where plugin_dir_url() returns null.
+		dynamicConstantNames:
+			SRM_PLUGIN_URL: string
+		paths:
+				- safe-redirect-manager.php
+				- inc/
+		scanFiles:
+				- vendor/php-stubs/wp-cli-stubs/wp-cli-stubs.php
+		ignoreErrors:
+				# The @hook docblocks use JSDoc types, such as {bool}, which `npm run build:docs` needs to build the hook docs.
+				-
+					identifier: phpDoc.parseError
+					message: '#^PHPDoc tag @param has invalid value \(\{#'
+				-
+					identifier: phpDoc.parseError
+					message: '#^One or more @param tags has an invalid name or invalid syntax#'
+		excludePaths:
+			analyse:
+				- tests/
+				- vendor/
+			analyseAndScan:
+				- node_modules (?)

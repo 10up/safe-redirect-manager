@@ -12,8 +12,14 @@
     "php": ">=8.2",
     "automattic/vipwpcs": "^3.1",
     "dealerdirect/phpcodesniffer-composer-installer": "^1.2",
+    "php-stubs/wp-cli-stubs": "^2.12",
     "phpcompatibility/phpcompatibility-wp": "^3.0.0-alpha3",
+    "phpstan/extension-installer": "^1.4",
+    "phpstan/phpstan": "^2.3.5",
+    "phpstan/phpstan-deprecation-rules": "^2.0.7",
+    "phpstan/phpstan-phpunit": "^2.1.7",
     "phpunit/phpunit": "^8.5|^9.6",
+    "szepeviktor/phpstan-wordpress": "^2.0.5",
     "wp-coding-standards/wpcs": "^3.4",
     "wp-phpunit/wp-phpunit": "^6.9",
     "yoast/phpunit-polyfills": "^4.0"
@@ -22,7 +28,8 @@
   "prefer-stable": true,
   "config": {
     "allow-plugins": {
-      "dealerdirect/phpcodesniffer-composer-installer": true
+      "dealerdirect/phpcodesniffer-composer-installer": true,
+      "phpstan/extension-installer": true
     },
     "platform": {
       "php": "8.2"
@@ -30,6 +37,7 @@
   },
   "scripts": {
     "format": "phpcbf --standard=phpcs.xml.dist",
-    "lint": "phpcs --standard=phpcs.xml.dist"
+    "lint": "phpcs --standard=phpcs.xml.dist",
+    "phpstan": "phpstan analyse --memory-limit=2G"
   }
 }
