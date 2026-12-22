@@ -570,13 +570,13 @@ class SRM_Post_Type {
 			}
 
 			if ( ! empty( $_POST['srm_redirect_rule_from'] ) ) {
-				update_post_meta( $post_id, '_redirect_rule_from', srm_sanitize_redirect_from( wp_unslash( $_POST['srm_redirect_rule_from'] ), $allow_regex ) );
+				update_post_meta( $post_id, '_redirect_rule_from', srm_sanitize_redirect_from( wp_unslash( $_POST['srm_redirect_rule_from'] ), $allow_regex ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- srm_sanitize_redirect_from() sanitizes it.
 			} else {
 				delete_post_meta( $post_id, '_redirect_rule_from' );
 			}
 
 			if ( ! empty( $_POST['srm_redirect_rule_to'] ) ) {
-				update_post_meta( $post_id, '_redirect_rule_to', srm_sanitize_redirect_to( wp_unslash( $_POST['srm_redirect_rule_to'] ) ) );
+				update_post_meta( $post_id, '_redirect_rule_to', srm_sanitize_redirect_to( wp_unslash( $_POST['srm_redirect_rule_to'] ) ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- srm_sanitize_redirect_to() sanitizes it.
 			} else {
 				delete_post_meta( $post_id, '_redirect_rule_to' );
 			}
@@ -977,7 +977,7 @@ class SRM_Post_Type {
 			die();
 		}
 
-		$from = srm_sanitize_redirect_from( wp_unslash( $_GET['from'] ) );
+		$from = srm_sanitize_redirect_from( wp_unslash( $_GET['from'] ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- srm_sanitize_redirect_from() sanitizes it.
 
 		/**
 		 * SRM treats '/sample-page' and 'sample-page' equally.

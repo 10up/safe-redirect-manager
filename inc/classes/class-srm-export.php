@@ -155,7 +155,7 @@ class SRM_Export {
 
 		// Large redirect sets can take a while to stream; avoid the default 30s FastCGI cutoff.
 		if ( function_exists( 'set_time_limit' ) ) {
-			set_time_limit( apply_filters( 'srm_export_time_limit', 5 * MINUTE_IN_SECONDS ) );
+			set_time_limit( apply_filters( 'srm_export_time_limit', 5 * MINUTE_IN_SECONDS ) ); // phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged -- Large exports outlast the default limit.
 		}
 
 		if ( ! srm_query_redirect_page( 1 )->have_posts() ) {
