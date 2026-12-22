@@ -278,7 +278,6 @@ class SRM_Post_Type {
 			}
 
 			if ( srm_max_redirects_reached() ) {
-
 				if ( 'post-new.php' === $hook_suffix ) {
 					?>
 					<style type="text/css">#post { display: none; }</style>
@@ -557,7 +556,6 @@ class SRM_Post_Type {
 
 		// Update post meta for redirect rules
 		if ( ! empty( $_POST['srm_redirect_nonce'] ) && wp_verify_nonce( sanitize_key( wp_unslash( $_POST['srm_redirect_nonce'] ) ), 'srm-save-redirect-meta' ) && current_user_can( 'edit_post', $post_id ) ) {
-
 			if ( ! empty( $_POST['srm_redirect_rule_from_regex'] ) ) {
 				$allow_regex = (bool) $_POST['srm_redirect_rule_from_regex'];
 				update_post_meta( $post_id, '_redirect_rule_from_regex', $allow_regex );

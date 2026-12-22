@@ -152,7 +152,6 @@ class SRM_Redirect {
 		}
 
 		foreach ( (array) $redirects as $redirect ) {
-
 			$redirect_from = untrailingslashit( $redirect['redirect_from'] );
 			if ( empty( $redirect_from ) ) {
 				$redirect_from = '/'; // this only happens in the case where there is a redirect on the root

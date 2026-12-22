@@ -23,7 +23,6 @@ function srm_get_redirects( $args = array(), $hard = false ) {
 	$redirects             = get_transient( $transient_key );
 
 	if ( $hard || false === $redirects ) {
-
 		$redirects = array();
 
 		$posts_per_page = 100;
@@ -68,7 +67,6 @@ function srm_get_redirects( $args = array(), $hard = false ) {
 			}
 
 			++$i;
-
 		}
 
 		// Set transient to 30 days to remove old transients if the max redirects changes.

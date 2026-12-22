@@ -1,6 +1,6 @@
 ( function ( $ ) {
 	$( '[id^="cb-select-all-"]' ).on( 'click', function () {
-		var isChecked = $( this ).prop( 'checked' );
+		const isChecked = $( this ).prop( 'checked' );
 
 		// Check or uncheck all row checkboxes.
 		$( 'tbody .check-column input[type="checkbox"]' ).prop(

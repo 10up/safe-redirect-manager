@@ -22,7 +22,7 @@
 				classes: {
 					'ui-autocomplete': 'srm-autocomplete',
 				},
-				source: function ( request, response ) {
+				source( request, response ) {
 					$.ajax( {
 						dataType: 'json',
 						url: redirectValidation.ajax_url,
@@ -31,18 +31,18 @@
 							action: 'srm_autocomplete',
 							security: redirectValidation.ajax_nonce,
 						},
-						success: function ( data ) {
+						success( data ) {
 							response( data );
 						},
 					} );
 				},
-				select: function ( event, ui ) {
+				select( event, ui ) {
 					toRule.val( ui.item.relative_url );
 					return false;
 				},
 			} )
 			.autocomplete( 'instance' )._renderItem = function ( ul, item ) {
-			var $rendered = $(
+			const $rendered = $(
 				'<li class="srm-autocomplete__item"><div class="srm-autocomplete__item-title"></div><div class="srm-autocomplete__item-url"></div><div class="srm-autocomplete__item-type"></div></li>'
 			);
 			$rendered
@@ -107,12 +107,12 @@
 					_wpnonce: $( '#srm_redirect_nonce' ).val(),
 					current_post_id: redirectValidation.current_post_id || null,
 				},
-				beforeSend: function () {
+				beforeSend() {
 					if ( currentRequest !== null ) {
 						currentRequest.abort();
 					}
 				},
-				success: function ( data ) {
+				success( data ) {
 					// Remove loader.
 					fromRule.removeClass( 'ui-autocomplete-loading' );
 
