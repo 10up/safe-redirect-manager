@@ -16,14 +16,14 @@ class SRM_Redirect {
 	/**
 	 * Store whitelisted host
 	 *
-	 * @var array
+	 * @var string
 	 */
 	private $whitelist_host;
 
 	/**
 	 * Matched redirect
 	 *
-	 * @var array
+	 * @var array<string, mixed>
 	 */
 	private $matched_redirect;
 
@@ -31,6 +31,7 @@ class SRM_Redirect {
 	 * Setup hook.
 	 *
 	 * @since 1.8
+	 * @return void
 	 */
 	public function setup() {
 		add_action( 'init', array( $this, 'setup_redirect' ), 0 );
@@ -40,6 +41,7 @@ class SRM_Redirect {
 	 * Initialize redirect listening
 	 *
 	 * @since 1.9.4
+	 * @return void
 	 */
 	public function setup_redirect() {
 
@@ -53,7 +55,7 @@ class SRM_Redirect {
 		 *
 		 * @hook srm_redirect_only_on_404
 		 * @param {bool} $404_redirects_only Whether to redirect file not found requests only. Default `false`.
-		 * @param {bool} Bool to redirect file not found requests.
+		 * @returns {bool} Bool to redirect file not found requests.
 		 */
 		if ( apply_filters( 'srm_redirect_only_on_404', false ) ) {
 			add_action( 'template_redirect', array( $this, 'maybe_redirect' ), 0 );
@@ -66,8 +68,8 @@ class SRM_Redirect {
 	 * Apply whitelisted host to allowed_redirect_hosts filter
 	 *
 	 * @since 1.8
-	 * @param array $hosts Array of hosts
-	 * @return array
+	 * @param string[] $hosts Array of hosts.
+	 * @return string[]
 	 */
 	public function filter_allowed_redirect_hosts( $hosts ) {
 		$without_www = preg_replace( '/^www\./i', '', $this->whitelist_host );
@@ -84,12 +86,12 @@ class SRM_Redirect {
 	 *
 	 * @param string $requested_path The path to check redirects for.
 	 *
-	 * @return array|bool The redirect url. False if no redirect is found.
+	 * @return array<string, mixed>|false The matched redirect. False if no redirect is found.
 	 */
 	public function match_redirect( $requested_path ) {
 		$redirects = srm_get_redirects();
 
-		// If we have no redirects, there is no need to continue
+		// If we have no redirects, there is no need to continue.
 		if ( empty( $redirects ) ) {
 			return false;
 		}
@@ -131,7 +133,7 @@ class SRM_Redirect {
 
 		if ( $case_insensitive ) {
 			$regex_flag = 'i';
-			// Normalized path is used for matching but not for replace
+			// Normalized path is used for matching but not for replace.
 			$normalized_requested_path = strtolower( $requested_path );
 		} else {
 			$regex_flag                = '';
@@ -139,7 +141,7 @@ class SRM_Redirect {
 		}
 
 		$parsed_requested_path = wp_parse_url( $normalized_requested_path );
-		// Normalize the request path with and without query strings, for comparison later
+		// Normalize the request path with and without query strings, for comparison later.
 		$normalized_requested_path_no_query = '';
 		$requested_query_params             = '';
 
@@ -152,10 +154,9 @@ class SRM_Redirect {
 		}
 
 		foreach ( (array) $redirects as $redirect ) {
-
 			$redirect_from = untrailingslashit( $redirect['redirect_from'] );
 			if ( empty( $redirect_from ) ) {
-				$redirect_from = '/'; // this only happens in the case where there is a redirect on the root
+				$redirect_from = '/'; // this only happens in the case where there is a redirect on the root.
 			}
 
 			$redirect_to  = $redirect['redirect_to'];
@@ -166,17 +167,17 @@ class SRM_Redirect {
 			$force_https = ! empty( $redirect['force_https'] ) && true == $redirect['force_https'];
 			$message     = $redirect['message'] ?? '';
 
-			// check if the redirection destination is valid, otherwise just skip it (unless this is a 4xx request)
+			// check if the redirection destination is valid, otherwise just skip it (unless this is a 4xx request).
 			if ( empty( $redirect_to ) && ! in_array( $status_code, array( 403, 404, 410 ), true ) ) {
 				continue;
 			}
 
-			// check if requested path is the same as the redirect from path
+			// check if requested path is the same as the redirect from path.
 			if ( $enable_regex ) {
-				// for regexes, check whether the requested path matches the $redirect_from regular expression
+				// for regexes, check whether the requested path matches the $redirect_from regular expression.
 				$match_query_params = false;
 				$matched_path       = preg_match( '@' . $redirect_from . '@' . $regex_flag, $requested_path );
-				// and then return the matching path
+				// and then return the matching path.
 			} else {
 				if ( $case_insensitive ) {
 					$redirect_from = strtolower( $redirect_from );
@@ -194,7 +195,7 @@ class SRM_Redirect {
 				$to_match     = ( ! $match_query_params && ! empty( $normalized_requested_path_no_query ) ) ? $normalized_requested_path_no_query : $normalized_requested_path;
 				$matched_path = ( $to_match === $redirect_from );
 
-				// check if the redirect_from ends in a wildcard
+				// check if the redirect_from ends in a wildcard.
 				if ( ! $matched_path && ( strrpos( $redirect_from, '*' ) === strlen( $redirect_from ) - 1 ) ) {
 					$wildcard_base = substr( $redirect_from, 0, strlen( $redirect_from ) - 1 );
 
@@ -232,7 +233,7 @@ class SRM_Redirect {
 					add_filter( 'allowed_redirect_hosts', array( $this, 'filter_allowed_redirect_hosts' ) );
 				}
 
-				// Allow for regex replacement in $redirect_to
+				// Allow for regex replacement in $redirect_to.
 				if ( $enable_regex ) {
 					$redirect_to = preg_replace( '@' . $redirect_from . '@' . $regex_flag, $redirect_to, $requested_path );
 
@@ -244,7 +245,7 @@ class SRM_Redirect {
 				}
 
 				// re-add the query params if they've not already been added by the wildcard
-				// query params are forwarded to allow for attribution and marketing params to be maintained
+				// query params are forwarded to allow for attribution and marketing params to be maintained.
 				if ( ! $match_query_params && ! empty( $requested_query_params ) && ! strpos( $redirect_to, '?' ) ) {
 					$redirect_to .= '?' . $requested_query_params;
 				}
@@ -277,6 +278,7 @@ class SRM_Redirect {
 	 * Check current url against redirects
 	 *
 	 * @since 1.8
+	 * @return void
 	 */
 	public function maybe_redirect() {
 
@@ -317,7 +319,7 @@ class SRM_Redirect {
 		);
 
 		if ( defined( 'PHPUNIT_SRM_TESTSUITE' ) && PHPUNIT_SRM_TESTSUITE ) {
-			// Don't actually redirect if we are testing
+			// Don't actually redirect if we are testing.
 			return;
 		}
 
@@ -336,7 +338,7 @@ class SRM_Redirect {
 			$matched_redirect['status_code'] = apply_filters( 'srm_default_direct_status', 302 );
 		}
 
-		// Force http/https
+		// Force http/https.
 		$this->matched_redirect = $matched_redirect;
 		add_filter( 'wp_redirect', array( $this, 'modify_redirect_protocol' ) );
 
@@ -347,10 +349,7 @@ class SRM_Redirect {
 				'',
 				(int) $matched_redirect['status_code']
 			);
-			return;
-		}
-
-		if ( 404 === $matched_redirect['status_code'] ) {
+		} elseif ( 404 === $matched_redirect['status_code'] ) {
 			/**
 			 * We must do this manually and not rely on $wp_query->handle_404()
 			 * to prevent default "Plain" permalinks from "soft 404"-ing
@@ -360,17 +359,16 @@ class SRM_Redirect {
 			status_header( 404 );
 			nocache_headers();
 			include_once get_query_template( '404' );
-			return;
+		} else {
+			wp_safe_redirect( $matched_redirect['redirect_to'], $matched_redirect['status_code'], 'Safe Redirect Manager' );
+			exit;
 		}
-
-		wp_safe_redirect( $matched_redirect['redirect_to'], $matched_redirect['status_code'], 'Safe Redirect Manager' );
-		exit;
 	}
 
 	/**
 	 * Apply redirect protocol using route setting
 	 *
-	 * @param string $url URL to redirect to
+	 * @param string $url URL to redirect to.
 	 *
 	 * @return string Modified URL to redirect to
 	 */
@@ -379,7 +377,7 @@ class SRM_Redirect {
 			return $url;
 		}
 
-		// Convert relative path to absolute URL before applying protocol
+		// Convert relative path to absolute URL before applying protocol.
 		if ( ! ( strpos( $url, 'http' ) === 0 ) ) {
 			$url = home_url( $url );
 		}

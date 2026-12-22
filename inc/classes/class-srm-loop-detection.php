@@ -16,7 +16,7 @@ class SRM_Loop_Detection {
 	/**
 	 * Builds a directed graph from the data returned by `srm_get_redirects()`.
 	 *
-	 * @return array
+	 * @return array<string, array<int, array<string, mixed>>>
 	 */
 	private static function get_directed_graph() {
 		$transient = get_transient( '_srm_redirects_graph' );
@@ -40,7 +40,7 @@ class SRM_Loop_Detection {
 			$this_host     = ( is_array( $current_url ) && ! empty( $current_url['host'] ) ) ? $current_url['host'] : '';
 			$redirect_host = ( is_array( $redirect_url ) && ! empty( $redirect_url['host'] ) ) ? $redirect_url['host'] : '';
 
-			// check if we are redirecting locally
+			// check if we are redirecting locally.
 			if ( empty( $redirect_host ) || $redirect_host === $this_host ) {
 				$source_url      = preg_replace( '/(http:\/\/|https:\/\/|www\.)/i', '', home_url() . $source );
 				$destination_url = $destination;
@@ -76,11 +76,11 @@ class SRM_Loop_Detection {
 	/**
 	 * Core function that detects a cycle in a directed graph.
 	 *
-	 * @param array  $graph        The directed graph in which a cycle/loop has to be detected.
-	 * @param string $vertex       Node in the graph that holds URL of source or destination.
-	 * @param array  $visited      Array of nodes visited during traversal.
-	 * @param array  $current_path Array of paths traversed.
-	 * @param array  $cycle_source Array of starting point of detected cycles.
+	 * @param array<string, array<int, array<string, mixed>>> $graph        The directed graph in which a cycle/loop has to be detected.
+	 * @param string                                          $vertex       Node in the graph that holds URL of source or destination.
+	 * @param array<string, bool>                             $visited      Array of nodes visited during traversal.
+	 * @param array<string, bool>                             $current_path Array of paths traversed.
+	 * @param array<int, array<string, mixed>>                $cycle_source Array of starting point of detected cycles.
 	 *
 	 * @return void
 	 */
@@ -104,7 +104,7 @@ class SRM_Loop_Detection {
 	/**
 	 * Initiates detection of a redirect loop in redirected URLs.
 	 *
-	 * @return boolean
+	 * @return array<int, array<string, mixed>> Starting points of the detected loops, or an empty array.
 	 */
 	public static function detect_redirect_loops() {
 		$graph        = self::get_directed_graph();
@@ -114,9 +114,7 @@ class SRM_Loop_Detection {
 
 		foreach ( $graph as $vertex => $destinations ) {
 			if ( ! isset( $visited[ $vertex ] ) ) {
-				if ( self::has_cycle_recursive( $graph, $vertex, $visited, $current_path, $cycle_source ) ) {
-					return $cycle_source;
-				}
+				self::has_cycle_recursive( $graph, $vertex, $visited, $current_path, $cycle_source );
 			}
 		}
 
@@ -126,9 +124,9 @@ class SRM_Loop_Detection {
 	/**
 	 * Returns an array of "Redirect From" values that are the starting vertices of redirect loops.
 	 *
-	 * @param array $cycle_source Array of redirect loops.
+	 * @param array<int, array<string, mixed>> $cycle_source Array of redirect loops.
 	 *
-	 * @return array
+	 * @return array<int, array<string, mixed>>
 	 */
 	public static function get_cycle_source( $cycle_source = array() ) {
 		return array_map(

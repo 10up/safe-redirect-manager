@@ -1,13 +1,13 @@
 ( function ( $ ) {
-	var BATCH_SIZE = 100;
-	var settings = window.srmImport;
+	const BATCH_SIZE = 100;
+	const settings = window.srmImport;
 
-	var $wrap = $( '#srm-import' );
-	var $button = $( '#srm-import-btn' );
-	var $file = $( '#srm-import-file' );
-	var $status = $wrap.find( '.srm-import__status' );
-	var $text = $status.find( '.srm-import__status-text' );
-	var $bar = $status.find( '.srm-import__progress div' );
+	const $wrap = $( '#srm-import' );
+	const $button = $( '#srm-import-btn' );
+	const $file = $( '#srm-import-file' );
+	const $status = $wrap.find( '.srm-import__status' );
+	const $text = $status.find( '.srm-import__status-text' );
+	const $bar = $status.find( '.srm-import__progress div' );
 
 	function toggle( show ) {
 		$wrap.prop( 'hidden', ! show );
@@ -33,12 +33,15 @@
 	 * opens a quoted field at the start of a field, "" and \" inside quotes
 	 * are literal, and line breaks inside quotes stay in the record. Blank
 	 * lines are dropped.
+	 *
+	 * @param {string} text CSV text.
+	 * @return {string[]} One string per record.
 	 */
 	function splitRecords( text ) {
-		var records = [];
-		var start = 0;
-		var inQuotes = false;
-		var i;
+		const records = [];
+		let start = 0;
+		let inQuotes = false;
+		let i;
 
 		text = text.replace( /^\uFEFF/, '' );
 
@@ -75,12 +78,12 @@
 
 	// Sends the rows in batches so no request runs into a server timeout.
 	function importRows( header, rows ) {
-		var created = 0;
-		var skipped = 0;
-		var done = 0;
+		let created = 0;
+		let skipped = 0;
+		let done = 0;
 
 		function next() {
-			var batch = rows.slice( done, done + BATCH_SIZE );
+			const batch = rows.slice( done, done + BATCH_SIZE );
 
 			if ( ! batch.length ) {
 				window.location.href =
@@ -95,7 +98,7 @@
 			$.post( settings.ajaxUrl, {
 				action: 'srm_import',
 				_ajax_nonce: settings.nonce,
-				header: header,
+				header,
 				rows: batch,
 			} )
 				.done( function ( response ) {
@@ -120,8 +123,8 @@
 	}
 
 	function upload( files ) {
-		var file = files && files[ 0 ];
-		var reader = new FileReader();
+		const file = files && files[ 0 ];
+		const reader = new FileReader();
 
 		if ( ! file || $wrap.hasClass( 'is-uploading' ) ) {
 			return;
@@ -136,8 +139,8 @@
 		$status.find( '.srm-import__filename' ).text( file.name );
 
 		reader.onload = function () {
-			var records = splitRecords( String( reader.result ) );
-			var columns = ( records.shift() || '' )
+			const records = splitRecords( String( reader.result ) );
+			const columns = ( records.shift() || '' )
 				.split( ',' )
 				.map( function ( column ) {
 					return column.trim().replace( /^"|"$/g, '' );

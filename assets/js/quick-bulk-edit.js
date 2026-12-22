@@ -5,20 +5,20 @@
 		inlineEditPost.edit = function ( id ) {
 			wpInlineEditor.apply( this, arguments );
 
-			var postId = 0;
+			let postId = 0;
 			if ( typeof id === 'object' ) {
 				postId = parseInt( this.getId( id ) );
 			}
 
-			if ( postId != 0 ) {
-				var editRow = $( '#edit-' + postId );
-				var postRow = $( '#post-' + postId );
+			if ( postId !== 0 ) {
+				const editRow = $( '#edit-' + postId );
+				const postRow = $( '#post-' + postId );
 
-				var statusCode = $(
+				const statusCode = $(
 					'.srm_redirect_rule_status_code',
 					postRow
 				).text();
-				var forceHttps = $(
+				const forceHttps = $(
 					'.srm_redirect_rule_force_https',
 					postRow
 				).text();

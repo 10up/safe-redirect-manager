@@ -17,14 +17,14 @@ class SRM_Post_Type {
 	/**
 	 * Status code labels for reuse
 	 *
-	 * @var array
+	 * @var array<int, string>
 	 */
-	public $status_code_labels = array(); // Defined later to allow i18n
+	public $status_code_labels = array(); // Defined later to allow i18n.
 
 	/**
 	 * We have to store the redirect search so we can grab it later
 	 *
-	 * @var string
+	 * @var string|false
 	 */
 	private $redirect_search_term = false;
 
@@ -32,6 +32,7 @@ class SRM_Post_Type {
 	 * Sets up redirect manager
 	 *
 	 * @since 1.8
+	 * @return void
 	 */
 	public function setup() {
 		add_action( 'init', array( $this, 'init_properties' ) );
@@ -61,6 +62,7 @@ class SRM_Post_Type {
 	 * Initialises class properties.
 	 *
 	 * @since 2.0.0
+	 * @return void
 	 */
 	public function init_properties() {
 		$this->status_code_labels = srm_get_valid_status_codes_data();
@@ -68,6 +70,8 @@ class SRM_Post_Type {
 
 	/**
 	 * Setup search filters
+	 *
+	 * @return void
 	 */
 	public function init_search_filters() {
 		$redirect_capability = $this->get_redirect_capability();
@@ -76,7 +80,7 @@ class SRM_Post_Type {
 			return;
 		}
 
-		if ( ! current_user_can( $redirect_capability ) ) {
+		if ( ! current_user_can( $redirect_capability ) ) { // phpcs:ignore WordPress.WP.Capabilities.Undetermined -- srm_manage_redirects, filtered by srm_restrict_to_capability.
 			return;
 		}
 
@@ -89,9 +93,9 @@ class SRM_Post_Type {
 	/**
 	 * Hide order column by default
 	 *
-	 * @param  array $hidden Array of hidden post types
+	 * @param  string[] $hidden Array of hidden post types.
 	 * @since  1.9
-	 * @return array
+	 * @return string[]
 	 */
 	public function filter_hidden_columns( $hidden ) {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Post List Table.
@@ -107,10 +111,10 @@ class SRM_Post_Type {
 	/**
 	 * Remove quick edit
 	 *
-	 * @param  array            $actions Array of actions
-	 * @param  int|WP_Post|null $post Post object
+	 * @param  array<string, string> $actions Array of actions.
+	 * @param  int|WP_Post|null      $post Post object.
 	 * @since  1.8
-	 * @return array
+	 * @return array<string, string>
 	 */
 	public function filter_disable_quick_edit( $actions, $post ) {
 		if ( 'redirect_rule' === get_post_type( $post ) && isset( $actions['inline hide-if-no-js'] ) ) {
@@ -123,7 +127,8 @@ class SRM_Post_Type {
 	/**
 	 * We don't need core's fancy search functionality since we provide our own.
 	 *
-	 * @param  \WP_Query $query WP Query object
+	 * @param  \WP_Query $query WP Query object.
+	 * @return void
 	 */
 	public function disable_core_search( $query ) {
 		if ( $query->is_search() && 'redirect_rule' === $query->get( 'post_type' ) ) {
@@ -142,9 +147,9 @@ class SRM_Post_Type {
 	/**
 	 * Build custom JOIN + WHERE clauses to do a more direct search through meta.
 	 *
-	 * @param  array    $clauses Array of SQL clauses
-	 * @param  WP_Query $query WP_Query object
-	 * @return array
+	 * @param  array<string, string> $clauses Array of SQL clauses.
+	 * @param  WP_Query              $query WP_Query object.
+	 * @return array<string, string>
 	 */
 	public function filter_search_clauses( $clauses, $query ) {
 		global $wpdb;
@@ -265,7 +270,7 @@ class SRM_Post_Type {
 								<?php
 									printf(
 										'<a href="%s">%s</a>',
-										esc_url( get_edit_post_link( esc_html( $path['id'] ) ) ),
+										esc_url( get_edit_post_link( $path['id'] ) ),
 										esc_html( $path['path'] )
 									);
 								?>
@@ -278,7 +283,6 @@ class SRM_Post_Type {
 			}
 
 			if ( srm_max_redirects_reached() ) {
-
 				if ( 'post-new.php' === $hook_suffix ) {
 					?>
 					<style type="text/css">#post { display: none; }</style>
@@ -297,8 +301,8 @@ class SRM_Post_Type {
 	 * Filters title out for redirect from in post manager
 	 *
 	 * @since 1.0
-	 * @param string $title Admin title
-	 * @param int    $post_id Post ID
+	 * @param string $title Admin title.
+	 * @param int    $post_id Post ID.
 	 * @uses is_admin, get_post_meta
 	 * @return string
 	 */
@@ -328,9 +332,9 @@ class SRM_Post_Type {
 	 * Customizes updated messages for redirects
 	 *
 	 * @since 1.0
-	 * @param array $messages Array of messages
+	 * @param array<string, array<int, string|false>> $messages Array of messages.
 	 * @uses esc_url, get_permalink, add_query_var, wp_post_revision_title
-	 * @return array
+	 * @return array<string, array<int, string|false>>
 	 */
 	public function filter_redirect_updated_messages( $messages ) {
 		global $post;
@@ -419,9 +423,9 @@ class SRM_Post_Type {
 	 * Clear redirect cache if appropriate post type is transitioned
 	 *
 	 * @since 1.0
-	 * @param string  $new_status New post status
-	 * @param string  $old_status Old post status
-	 * @param WP_Post $post Post object
+	 * @param string  $new_status New post status.
+	 * @param string  $old_status Old post status.
+	 * @param WP_Post $post Post object.
 	 * @return void
 	 */
 	public function action_transition_post_status( $new_status, $old_status, $post ) {
@@ -429,7 +433,7 @@ class SRM_Post_Type {
 			return;
 		}
 
-		// recreate redirect cache
+		// recreate redirect cache.
 		if ( 'redirect_rule' === $post->post_type ) {
 			srm_flush_cache();
 		}
@@ -439,8 +443,8 @@ class SRM_Post_Type {
 	 * Displays custom columns on redirect manager screen
 	 *
 	 * @since 1.0
-	 * @param string $column Column name
-	 * @param int    $post_id Post Id
+	 * @param string $column Column name.
+	 * @param int    $post_id Post Id.
 	 * @uses get_post_meta, esc_html, admin_url
 	 * @return void
 	 */
@@ -461,8 +465,8 @@ class SRM_Post_Type {
 	 * Add new columns to manage redirect screen
 	 *
 	 * @since 1.0
-	 * @param array $columns Array columns
-	 * @return array
+	 * @param array<string, string> $columns Array columns.
+	 * @return array<string, string>
 	 */
 	public function filter_redirect_columns( $columns ) {
 		$columns['srm_redirect_rule_to']          = esc_html__( 'Redirect To', 'safe-redirect-manager' );
@@ -470,10 +474,10 @@ class SRM_Post_Type {
 		$columns['srm_redirect_rule_force_https'] = esc_html__( 'Force https', 'safe-redirect-manager' );
 		$columns['menu_order']                    = esc_html__( 'Order', 'safe-redirect-manager' );
 
-		// Change the title column
+		// Change the title column.
 		$columns['title'] = esc_html__( 'Redirect From', 'safe-redirect-manager' );
 
-		// Move date column to the back
+		// Move date column to the back.
 		unset( $columns['date'] );
 		$columns['date'] = esc_html__( 'Date', 'safe-redirect-manager' );
 
@@ -483,9 +487,9 @@ class SRM_Post_Type {
 	/**
 	 * Allow menu_order column to be sortable.
 	 *
-	 * @param array $columns Array of columns
+	 * @param array<string, mixed> $columns Array of columns.
 	 * @since 1.9
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	public function filter_redirect_sortable_columns( $columns ) {
 		$columns['menu_order'] = 'menu_order';
@@ -546,7 +550,7 @@ class SRM_Post_Type {
 	 * Saves meta info for redirect rules
 	 *
 	 * @since 1.0
-	 * @param int $post_id Post ID
+	 * @param int $post_id Post ID.
 	 * @uses current_user_can, get_post_type, wp_verify_nonce, update_post_meta, delete_post_meta
 	 * @return void
 	 */
@@ -555,9 +559,8 @@ class SRM_Post_Type {
 			return;
 		}
 
-		// Update post meta for redirect rules
+		// Update post meta for redirect rules.
 		if ( ! empty( $_POST['srm_redirect_nonce'] ) && wp_verify_nonce( sanitize_key( wp_unslash( $_POST['srm_redirect_nonce'] ) ), 'srm-save-redirect-meta' ) && current_user_can( 'edit_post', $post_id ) ) {
-
 			if ( ! empty( $_POST['srm_redirect_rule_from_regex'] ) ) {
 				$allow_regex = (bool) $_POST['srm_redirect_rule_from_regex'];
 				update_post_meta( $post_id, '_redirect_rule_from_regex', $allow_regex );
@@ -567,13 +570,13 @@ class SRM_Post_Type {
 			}
 
 			if ( ! empty( $_POST['srm_redirect_rule_from'] ) ) {
-				update_post_meta( $post_id, '_redirect_rule_from', srm_sanitize_redirect_from( wp_unslash( $_POST['srm_redirect_rule_from'] ), $allow_regex ) );
+				update_post_meta( $post_id, '_redirect_rule_from', srm_sanitize_redirect_from( wp_unslash( $_POST['srm_redirect_rule_from'] ), $allow_regex ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- srm_sanitize_redirect_from() sanitizes it.
 			} else {
 				delete_post_meta( $post_id, '_redirect_rule_from' );
 			}
 
 			if ( ! empty( $_POST['srm_redirect_rule_to'] ) ) {
-				update_post_meta( $post_id, '_redirect_rule_to', srm_sanitize_redirect_to( wp_unslash( $_POST['srm_redirect_rule_to'] ) ) );
+				update_post_meta( $post_id, '_redirect_rule_to', srm_sanitize_redirect_to( wp_unslash( $_POST['srm_redirect_rule_to'] ) ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- srm_sanitize_redirect_to() sanitizes it.
 			} else {
 				delete_post_meta( $post_id, '_redirect_rule_to' );
 			}
@@ -729,7 +732,7 @@ class SRM_Post_Type {
 	 * Echoes HTML for redirect rule meta box
 	 *
 	 * @since 1.0
-	 * @param WP_Post $post Post object
+	 * @param WP_Post $post Post object.
 	 * @uses wp_nonce_field, get_post_meta, esc_attr, selected
 	 * @return void
 	 */
@@ -813,8 +816,8 @@ class SRM_Post_Type {
 	 * URL for that redirect.
 	 *
 	 * @since 1.7
-	 * @param string $permalink The permalink
-	 * @param object $post A Post object
+	 * @param string $permalink The permalink.
+	 * @param object $post A Post object.
 	 * @uses home_url, get_post_meta
 	 * @return string The permalink
 	 */
@@ -829,13 +832,13 @@ class SRM_Post_Type {
 			return $permalink;
 		}
 
-		// We can't do anything if there is a wildcard in the redirect from
+		// We can't do anything if there is a wildcard in the redirect from.
 		$redirect_from = get_post_meta( $post->ID, '_redirect_rule_from', true );
 		if ( false !== strpos( $redirect_from, '*' ) ) {
 			return $permalink;
 		}
 
-		// Use default permalink if no $redirect_from exists - this prevents duplicate GUIDs
+		// Use default permalink if no $redirect_from exists - this prevents duplicate GUIDs.
 		if ( empty( $redirect_from ) ) {
 			return $permalink;
 		}
@@ -897,7 +900,7 @@ class SRM_Post_Type {
 	public function srm_autocomplete() {
 		check_ajax_referer( 'srm_autocomplete_nonce', 'security' );
 
-		if ( ! current_user_can( $this->get_redirect_capability() ) ) {
+		if ( ! current_user_can( $this->get_redirect_capability() ) ) { // phpcs:ignore WordPress.WP.Capabilities.Undetermined -- srm_manage_redirects, filtered by srm_restrict_to_capability.
 			echo wp_json_encode( array() );
 			wp_die();
 		}
@@ -911,6 +914,7 @@ class SRM_Post_Type {
 		// Remove the beginning / to prevent 0 results.
 		$search_term = ltrim( $search_term, '/' );
 
+		// phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.get_posts_get_posts -- VIP caching rule; core caches these queries.
 		$query = get_posts(
 			array(
 				// Get publicly viewable post types, except for redirect_rule.
@@ -968,12 +972,12 @@ class SRM_Post_Type {
 		}
 
 		// Ensure the caller is allowed to make this request.
-		if ( ! current_user_can( $this->get_redirect_capability() ) ) {
+		if ( ! current_user_can( $this->get_redirect_capability() ) ) { // phpcs:ignore WordPress.WP.Capabilities.Undetermined -- srm_manage_redirects, filtered by srm_restrict_to_capability.
 			echo 0;
 			die();
 		}
 
-		$from = srm_sanitize_redirect_from( wp_unslash( $_GET['from'] ) );
+		$from = srm_sanitize_redirect_from( wp_unslash( $_GET['from'] ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- srm_sanitize_redirect_from() sanitizes it.
 
 		/**
 		 * SRM treats '/sample-page' and 'sample-page' equally.

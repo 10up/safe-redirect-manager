@@ -38,6 +38,7 @@ class SRM_Export {
 	 * Passes the signed export URLs to the export script, keyed by format.
 	 *
 	 * @since 2.3.0
+	 * @return void
 	 */
 	public function localize_export_urls() {
 		if ( ! wp_script_is( 'srm-export', 'enqueued' ) ) {
@@ -86,7 +87,7 @@ class SRM_Export {
 			return;
 		}
 
-		if ( ! current_user_can( apply_filters( 'srm_restrict_to_capability', 'srm_manage_redirects' ) ) ) {
+		if ( ! current_user_can( apply_filters( 'srm_restrict_to_capability', 'srm_manage_redirects' ) ) ) { // phpcs:ignore WordPress.WP.Capabilities.Undetermined -- srm_manage_redirects, filtered by srm_restrict_to_capability.
 			return;
 		}
 
@@ -143,7 +144,7 @@ class SRM_Export {
 			wp_die( esc_html__( 'Security check failed.', 'safe-redirect-manager' ) );
 		}
 
-		if ( ! current_user_can( apply_filters( 'srm_restrict_to_capability', 'srm_manage_redirects' ) ) ) {
+		if ( ! current_user_can( apply_filters( 'srm_restrict_to_capability', 'srm_manage_redirects' ) ) ) { // phpcs:ignore WordPress.WP.Capabilities.Undetermined -- srm_manage_redirects, filtered by srm_restrict_to_capability.
 			wp_die( esc_html__( 'You do not have permission to export redirects.', 'safe-redirect-manager' ) );
 		}
 
@@ -154,7 +155,7 @@ class SRM_Export {
 
 		// Large redirect sets can take a while to stream; avoid the default 30s FastCGI cutoff.
 		if ( function_exists( 'set_time_limit' ) ) {
-			set_time_limit( apply_filters( 'srm_export_time_limit', 5 * MINUTE_IN_SECONDS ) );
+			set_time_limit( apply_filters( 'srm_export_time_limit', 5 * MINUTE_IN_SECONDS ) ); // phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged -- Large exports outlast the default limit.
 		}
 
 		if ( ! srm_query_redirect_page( 1 )->have_posts() ) {

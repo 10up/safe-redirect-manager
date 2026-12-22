@@ -1,0 +1,32 @@
+# Directories
+/.git
+/.github
+/.wordpress-org
+/artifacts
+/node_modules
+/release
+/tests
+
+# Files
+.*
+CHANGELOG.md
+CODE_OF_CONDUCT.md
+composer.json
+composer.lock
+CONTRIBUTING.md
+CREDITS.md
+eslint.config.mjs
+LICENSE.md
+package-lock.json
+package.json
+phpcs.xml.dist
+phpstan.neon.dist
+phpunit.xml.dist
+README.md
+
+# Plugin-specific: Composer's vendor/ holds only dev tools (no runtime dependencies).
+/vendor
+
+# Plugin-specific: hook docs config and output.
+/docs-built
+hookdoc-conf.json

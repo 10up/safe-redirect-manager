@@ -55,7 +55,7 @@ class SRM_Import {
 	protected function is_redirect_list() {
 		$screen = get_current_screen();
 
-		return $screen && 'edit-redirect_rule' === $screen->id && current_user_can( apply_filters( 'srm_restrict_to_capability', 'srm_manage_redirects' ) );
+		return $screen && 'edit-redirect_rule' === $screen->id && current_user_can( apply_filters( 'srm_restrict_to_capability', 'srm_manage_redirects' ) ); // phpcs:ignore WordPress.WP.Capabilities.Undetermined -- srm_manage_redirects, filtered by srm_restrict_to_capability.
 	}
 
 	/**
@@ -148,7 +148,7 @@ class SRM_Import {
 	public function ajax_import() {
 		check_ajax_referer( 'srm_import' );
 
-		if ( ! current_user_can( apply_filters( 'srm_restrict_to_capability', 'srm_manage_redirects' ) ) ) {
+		if ( ! current_user_can( apply_filters( 'srm_restrict_to_capability', 'srm_manage_redirects' ) ) ) { // phpcs:ignore WordPress.WP.Capabilities.Undetermined -- srm_manage_redirects, filtered by srm_restrict_to_capability.
 			wp_send_json_error( null, 403 );
 		}
 
@@ -167,7 +167,7 @@ class SRM_Import {
 	 * @since x.x.x
 	 * @param string[] $header Column names.
 	 * @param string[] $rows   CSV rows.
-	 * @return array Counts of 'created' (created or updated) and 'skipped' rows.
+	 * @return array<string, int> Counts of 'created' (created or updated) and 'skipped' rows.
 	 */
 	public function import_rows( $header, $rows ) {
 		$created = 0;
