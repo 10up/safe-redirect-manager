@@ -40,7 +40,6 @@
     "@wordpress/env": "12.2.0",
     "@wordpress/scripts": "37.3.0",
     "jsdoc": "^4.0.3",
-    "node-wp-i18n": "^1.2.7",
     "taffydb": "2.7.3",
     "wp-hookdoc": "^0.2.0"
   }
