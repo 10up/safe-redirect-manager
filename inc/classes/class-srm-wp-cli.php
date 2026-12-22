@@ -33,7 +33,7 @@ class SRM_WP_CLI extends WP_CLI_Command {
 	 *
 	 * @subcommand list
 	 *
-	 * @param array $args       Array of arguments
+	 * @param array $args       Array of arguments.
 	 * @param array $assoc_args Array of options.
 	 */
 	public function cli_list( $args, $assoc_args ) {
@@ -82,7 +82,7 @@ class SRM_WP_CLI extends WP_CLI_Command {
 	/**
 	 * Create a redirect
 	 *
-	 * @param array $args Array of arguments
+	 * @param array $args Array of arguments.
 	 * @subcommand create
 	 * @synopsis <from> <to> [<status-code>] [<enable-regex>] [<post-status>]
 	 */
@@ -94,7 +94,7 @@ class SRM_WP_CLI extends WP_CLI_Command {
 			false,
 			'publish',
 		);
-		// array_merge() doesn't work here because our keys are numeric
+		// array_merge() doesn't work here because our keys are numeric.
 		foreach ( $defaults as $key => $value ) {
 			if ( ! isset( $args[ $key ] ) ) {
 				$args[ $key ] = $defaults[ $key ];
@@ -123,7 +123,7 @@ class SRM_WP_CLI extends WP_CLI_Command {
 	/**
 	 * Delete a redirect
 	 *
-	 * @param array $args Array of arguments
+	 * @param array $args Array of arguments.
 	 * @subcommand delete
 	 * @synopsis <id>
 	 */
@@ -156,7 +156,7 @@ class SRM_WP_CLI extends WP_CLI_Command {
 	/**
 	 * Import .htaccess file redirects
 	 *
-	 * @param array $args Array of arguments
+	 * @param array $args Array of arguments.
 	 * @subcommand import-htaccess
 	 * @synopsis <file>
 	 */
@@ -174,17 +174,17 @@ class SRM_WP_CLI extends WP_CLI_Command {
 		$skipped = 0;
 		foreach ( $pieces as $piece ) {
 
-			// Ignore if this line isn't a redirect
+			// Ignore if this line isn't a redirect.
 			if ( ! preg_match( '/^Redirect( permanent)?/i', $piece ) ) {
 				continue;
 			}
 
-			// Parse the redirect
+			// Parse the redirect.
 			$redirect = preg_replace( '/\s{2,}/', ' ', $piece );
 			$redirect = preg_replace( '/^Redirect( permanent)? (.*)$/i', '$2', trim( $redirect ) );
 			$redirect = explode( ' ', $redirect );
 
-			// if there are three parts to the redirect, we assume the first part is a status code
+			// if there are three parts to the redirect, we assume the first part is a status code.
 			if ( 2 === count( $redirect ) ) {
 				$from        = $redirect[0];
 				$to          = $redirect[1];
@@ -197,7 +197,7 @@ class SRM_WP_CLI extends WP_CLI_Command {
 				continue;
 			}
 
-			// Validate
+			// Validate.
 			if ( ! $from || ! $to ) {
 				WP_CLI::warning( "Skipping - '{$piece}' is formatted improperly." );
 				continue;

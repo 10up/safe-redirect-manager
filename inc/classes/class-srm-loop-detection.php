@@ -40,7 +40,7 @@ class SRM_Loop_Detection {
 			$this_host     = ( is_array( $current_url ) && ! empty( $current_url['host'] ) ) ? $current_url['host'] : '';
 			$redirect_host = ( is_array( $redirect_url ) && ! empty( $redirect_url['host'] ) ) ? $redirect_url['host'] : '';
 
-			// check if we are redirecting locally
+			// check if we are redirecting locally.
 			if ( empty( $redirect_host ) || $redirect_host === $this_host ) {
 				$source_url      = preg_replace( '/(http:\/\/|https:\/\/|www\.)/i', '', home_url() . $source );
 				$destination_url = $destination;

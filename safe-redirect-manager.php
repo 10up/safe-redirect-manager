@@ -68,7 +68,7 @@ if ( ! site_meets_php_requirements() ) {
 	return;
 }
 
-// Load helper functions and classes
+// Load helper functions and classes.
 require_once __DIR__ . '/inc/functions.php';
 require_once __DIR__ . '/inc/classes/class-srm-post-type.php';
 require_once __DIR__ . '/inc/classes/class-srm-redirect.php';

@@ -13,8 +13,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Get redirects from the database
  *
  * @since 1.8
- * @param array $args Any arguments to filter by
- * @param bool  $hard Force cache refresh
+ * @param array $args Any arguments to filter by.
+ * @param bool  $hard Force cache refresh.
  * @return array $redirects An array of redirects
  */
 function srm_get_redirects( $args = array(), $hard = false ) {
@@ -45,7 +45,7 @@ function srm_get_redirects( $args = array(), $hard = false ) {
 
 			$query_args = array_merge( $defaults, $args );
 
-			// Some arguments that don't need to be configurable
+			// Some arguments that don't need to be configurable.
 			$query_args['post_type']         = 'redirect_rule';
 			$query_args['update_term_cache'] = false;
 
@@ -55,7 +55,7 @@ function srm_get_redirects( $args = array(), $hard = false ) {
 				break;
 			}
 
-			// Check whether include post_status in result
+			// Check whether include post_status in result.
 			$include_post_status_in_result = is_array( $query_args['post_status'] ) || 'any' === $query_args['post_status'];
 
 			foreach ( $redirect_query->posts as $redirect_id ) {
@@ -302,14 +302,14 @@ function srm_check_for_possible_redirect_loops() {
 	foreach ( $redirects as $redirect ) {
 		$redirect_from = $redirect['redirect_from'];
 
-		// check redirect from against all redirect to's
+		// check redirect from against all redirect to's.
 		foreach ( $redirects as $compare_redirect ) {
 			$redirect_to  = $compare_redirect['redirect_to'];
 			$redirect_url = wp_parse_url( $redirect_to );
 
 			$redirect_host = ( is_array( $redirect_url ) && ! empty( $redirect_url['host'] ) ) ? $redirect_url['host'] : '';
 
-			// check if we are redirecting locally
+			// check if we are redirecting locally.
 			if ( empty( $redirect_host ) || $redirect_host === $this_host ) {
 				$redirect_from_url = preg_replace( '/(http:\/\/|https:\/\/|www\.)/i', '', home_url() . $redirect_from );
 				$redirect_to_url   = $redirect_to;
@@ -319,7 +319,7 @@ function srm_check_for_possible_redirect_loops() {
 					$redirect_to_url = preg_replace( '/(http:\/\/|https:\/\/|www\.)/i', '', $redirect_to_url );
 				}
 
-				// possible loop/chain found
+				// possible loop/chain found.
 				if ( $redirect_to_url === $redirect_from_url ) {
 					return true;
 				}
@@ -333,14 +333,14 @@ function srm_check_for_possible_redirect_loops() {
 /**
  * Creates a redirect post, this function will be useful for import/exports scripts
  *
- * @param string $redirect_from Redirect from location
- * @param string $redirect_to Redirect to location
- * @param int    $status_code Redirect status code
- * @param bool   $enable_regex Whether to enable regex or not
- * @param string $post_status Post status
- * @param int    $menu_order Menu order
- * @param string $notes Notes
- * @param int    $author_id Author ID
+ * @param string $redirect_from Redirect from location.
+ * @param string $redirect_to Redirect to location.
+ * @param int    $status_code Redirect status code.
+ * @param bool   $enable_regex Whether to enable regex or not.
+ * @param string $post_status Post status.
+ * @param int    $menu_order Menu order.
+ * @param string $notes Notes.
+ * @param int    $author_id Author ID.
  * @param bool   $keep_regex_source Since x.x.x. Store a regex "from" as entered, as the edit screen does. Default false.
  * @since 1.8
  * @uses wp_insert_post, update_post_meta
@@ -358,7 +358,7 @@ function srm_create_redirect( $redirect_from, $redirect_to, $status_code = 302, 
 	$sanitized_notes         = sanitize_text_field( $notes );
 	$sanitized_author_id     = absint( $author_id );
 
-	// check and make sure no parameters are empty or invalid after sanitation
+	// check and make sure no parameters are empty or invalid after sanitation.
 	if ( empty( $sanitized_redirect_from ) || empty( $sanitized_redirect_to ) ) {
 		return new WP_Error( 'invalid-argument', esc_html__( 'Redirect from and/or redirect to arguments are invalid.', 'safe-redirect-manager' ) );
 	}
@@ -442,7 +442,7 @@ function srm_create_redirect( $redirect_from, $redirect_to, $status_code = 302, 
  * esc_url_raw( 'test' ) == 'http://test', whereas sanitize_redirect_path( 'test' ) == '/test'
  *
  * @since 1.8
- * @param string $path Path to sanitize
+ * @param string $path Path to sanitize.
  * @return string
  */
 function srm_sanitize_redirect_to( $path ) {
@@ -465,8 +465,8 @@ function srm_sanitize_redirect_to( $path ) {
  * Sanitize redirect from path
  *
  * @since 1.8
- * @param string  $path Path to sanitize
- * @param boolean $allow_regex Whether to allow regex
+ * @param string  $path Path to sanitize.
+ * @param boolean $allow_regex Whether to allow regex.
  * @return string
  */
 function srm_sanitize_redirect_from( $path, $allow_regex = false ) {
@@ -482,14 +482,14 @@ function srm_sanitize_redirect_from( $path, $allow_regex = false ) {
 		return '';
 	}
 
-	// turn path in to absolute
+	// turn path in to absolute.
 	if ( preg_match( '/https?:\/\//i', $path ) ) {
 		$path = preg_replace( '/^(http:\/\/|https:\/\/)(www\.)?[^\/?]+\/?(.*)/i', '/$3', $path );
 	} elseif ( ! $allow_regex && strpos( $path, '/' ) !== 0 ) {
 		$path = '/' . $path;
 	}
 
-	// the @ symbol will break our regex engine
+	// the @ symbol will break our regex engine.
 	$path = str_replace( '@', '', $path );
 
 	return $path;
@@ -519,7 +519,7 @@ function srm_import_file( $file, $args ) {
 	 */
 	$args = apply_filters( 'srm_import_file_args', $args );
 
-	// open file pointer if $file is not a resource
+	// open file pointer if $file is not a resource.
 	if ( ! is_resource( $file ) ) {
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen
 		$handle = fopen( $file, 'rb' );
@@ -531,14 +531,14 @@ function srm_import_file( $file, $args ) {
 		$close_handle = true;
 	}
 
-	// process all rows of the file
+	// process all rows of the file.
 	$created = 0;
 	$skipped = 0;
 	$headers = fgetcsv( $handle, null, ',', '"', '\\' );
 
 	// phpcs:ignore Generic.CodeAnalysis.AssignmentInCondition.FoundInWhileCondition -- Intended.
 	while ( ( $row = fgetcsv( $handle, null, ',', '"', '\\' ) ) ) {
-		// validate
+		// validate.
 		$rule = is_array( $row ) && count( $row ) === count( $headers ) ? array_combine( $headers, $row ) : array();
 		if ( empty( $rule ) || empty( $rule[ $args['source'] ] ) || empty( $rule[ $args['target'] ] ) ) {
 			$doing_wp_cli && WP_CLI::warning( 'Skipping - redirection rule is formatted improperly.' );
@@ -546,7 +546,7 @@ function srm_import_file( $file, $args ) {
 			continue;
 		}
 
-		// sanitize
+		// sanitize.
 		$redirect_from = srm_sanitize_redirect_from( $rule[ $args['source'] ] );
 		$redirect_to   = srm_sanitize_redirect_to( $rule[ $args['target'] ] );
 		$status_code   = ! empty( $rule[ $args['code'] ] ) ? $rule[ $args['code'] ] : 302;
@@ -554,7 +554,7 @@ function srm_import_file( $file, $args ) {
 		$menu_order    = ! empty( $rule[ $args['order'] ] ) ? $rule[ $args['order'] ] : 0;
 		$notes         = ! empty( $rule[ $args['notes'] ] ) ? $rule[ $args['notes'] ] : '';
 
-		// import
+		// import.
 		$id = srm_create_redirect( $redirect_from, $redirect_to, $status_code, $regex, 'publish', $menu_order, $notes );
 
 		if ( is_wp_error( $id ) ) {
@@ -566,13 +566,13 @@ function srm_import_file( $file, $args ) {
 		}
 	}
 
-	// close an open file pointer if we've opened it
+	// close an open file pointer if we've opened it.
 	if ( $close_handle ) {
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
 		fclose( $handle );
 	}
 
-	// return result statistic
+	// return result statistic.
 	return array(
 		'created' => $created,
 		'skipped' => $skipped,
